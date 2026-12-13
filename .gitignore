@@ -1,0 +1,6 @@
+# downloaded data and results are not versioned
+data/*.csv
+output/
+.Rhistory
+.RData
+.Rproj.user/
