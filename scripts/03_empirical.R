@@ -6,9 +6,10 @@
 #            Each test controls for lags of the other indicator.
 #   Panel B: GDP and the six indicators. Each test controls for lags of the other five.
 # Every regression has an intercept. Lags: p = floor(4 (n/100)^(1/4)) (Schwert, 1989),
-# or chosen by AIC with at most six lags. Agg uses the prewhitened Newey-West
-# covariance (sandwich::NeweyWest); W2, WB2 and BB2 use hac_orig(). The bootstraps
-# impose H0, keep the control lags in the restricted fit and use 399 draws.
+# or chosen by AIC with at most six lags. Agg and W2 use the prewhitened Newey-West
+# covariance (sandwich::NeweyWest), as in the Monte Carlo. The bootstraps WB2 and BB2
+# impose H0, keep the control lags in the restricted fit, use 399 draws and compute
+# the Wald statistic with the least-squares covariance, as in the Monte Carlo.
 # Samples: 1995Q1 to the last complete quarter (2025Q3 with the November 2026
 # vintage), 1995Q1-2019Q4, and the full sample without 2020Q2 and 2020Q3.
 #
@@ -52,12 +53,12 @@ run_panel <- function(pool, keep, lr) {
     a2 <- granger_test(Xq[, v], Y, p2, cov = "hac", ctrl = ctrlq, exog = ones, keep = keep)
     # W2, WB2, BB2, H0: GDP -/-> x
     lw <- if (lr == "aic") mf_aic(xm[, v], Y, PMAX, ctrl = ctrlm, exog = ones, keep = keep, joint = FALSE) else c(ps, ps)
-    w2 <- mf_test(xm[, v], Y, lw[1], lw[2], cov = "hac_orig", ctrl = ctrlm, exog = ones, keep = keep)
+    w2 <- mf_test(xm[, v], Y, lw[1], lw[2], cov = "hac", ctrl = ctrlm, exog = ones, keep = keep)
     set.seed(SEED)
-    wb <- mf_boot(xm[, v], Y, lw[1], lw[2], B_BOOT, "wild", cov = "hac_orig",
+    wb <- mf_boot(xm[, v], Y, lw[1], lw[2], B_BOOT, "wild", cov = "ols",
                   ctrl = ctrlm, exog = ones, keep = keep)
     set.seed(SEED)
-    bb <- mf_boot(xm[, v], Y, lw[1], lw[2], B_BOOT, "block", cov = "hac_orig", bl_size = BL_SIZE,
+    bb <- mf_boot(xm[, v], Y, lw[1], lw[2], B_BOOT, "block", cov = "ols", bl_size = BL_SIZE,
                   ctrl = ctrlm, exog = ones, keep = keep)
     data.frame(var = v, lag_Agg_XtoGDP = p1, Agg_XtoGDP = a1$p, lag_Agg_GDPtoX = p2,
                Agg_GDPtoX = a2$p, lag_W2 = lw[1], W2 = w2$p, WB2 = wb$p, BB2 = bb$p, n_W2 = w2$n)

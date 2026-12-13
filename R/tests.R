@@ -16,38 +16,11 @@ lagm_mat <- function(M, p) {
   do.call(cbind, lapply(seq_len(ncol(M)), function(j) lagm(M[, j], 1:p)))
 }
 
-# HAC covariance used by W2, WB2 and BB2 in the application (nw_covariance):
-# Bartlett kernel, Newey-West (1994) plug-in bandwidth from an AR(1) fit to the
-# scores, no small-sample adjustment. Vectorized, same algorithm.
-hac_orig <- function(e, X, h = 1) {
-  e <- as.numeric(e); X <- as.matrix(X)
-  Tn <- length(e)
-  S <- e * X
-  A <- qr.solve(S[1:(Tn - 1), , drop = FALSE], S[2:Tn, , drop = FALSE])
-  H <- S[2:Tn, , drop = FALSE] - S[1:(Tn - 1), , drop = FALSE] %*% A
-  nH <- nrow(H)
-  N <- floor(4 * (Tn / 100)^(2 / 9))
-  sig <- sapply(0:N, function(l) sum(diag(crossprod(H[(l + 1):nH, , drop = FALSE],
-                                                   H[1:(nH - l), , drop = FALSE]))) / Tn)
-  s1 <- 2 * sum((1:N) * sig[2:(N + 1)])
-  s0 <- sig[1] + 2 * sum(sig[2:(N + 1)])
-  lambda <- 1.1447 * ((s1 / s0)^2)^(1 / 3)
-  n <- min(max(h, floor(lambda * Tn^(1 / 3))), Tn)
-  Delta <- crossprod(S) / Tn
-  if (n > 1) for (s in 1:(n - 1)) {
-    G <- crossprod(S[(s + 1):Tn, , drop = FALSE], S[1:(Tn - s), , drop = FALSE]) / Tn
-    Delta <- Delta + (1 - s / n) * (G + t(G))
-  }
-  XtXi <- solve(crossprod(X))
-  Tn * XtXi %*% Delta %*% XtXi
-}
-
 # OLS Wald test of H0: coefficients in 'test' are zero.
 #   cov = "ols"      : homoskedastic OLS covariance
-#   cov = "hac"      : sandwich::NeweyWest (automatic bandwidth, prewhite = TRUE, adjust = TRUE),
-#                      as in the MC Table 5 code and the empirical Agg test
-#   cov = "hac_orig" : hac_orig(), as in the empirical W2/WB2/BB2 code
-wald_ols <- function(yv, Z, test, cov = c("ols", "hac", "hac_orig")) {
+#   cov = "hac"      : sandwich::NeweyWest (prewhitened, automatic bandwidth, small-sample
+#                      adjustment), used for every HAC test of the paper
+wald_ols <- function(yv, Z, test, cov = c("ols", "hac")) {
   cov <- match.arg(cov)
   ok <- stats::complete.cases(cbind(yv, Z))
   yv <- yv[ok]; Z <- Z[ok, , drop = FALSE]
@@ -59,12 +32,8 @@ wald_ols <- function(yv, Z, test, cov = c("ols", "hac", "hac_orig")) {
     fit <- lm.fit(Z, yv)
     piv <- fit$qr$pivot
     b <- fit$coefficients
-    if (cov == "ols") {
-      XtXi <- chol2inv(qr.R(fit$qr))[order(piv), order(piv)]
-      V <- XtXi * sum(fit$residuals^2) / (length(yv) - ncol(Z))
-    } else {
-      V <- hac_orig(fit$residuals, Z)
-    }
+    XtXi <- chol2inv(qr.R(fit$qr))[order(piv), order(piv)]
+    V <- XtXi * sum(fit$residuals^2) / (length(yv) - ncol(Z))
   }
   bt <- b[test]
   W <- as.numeric(t(bt) %*% solve(V[test, test, drop = FALSE], bt))
@@ -174,9 +143,9 @@ mbb <- function(e, B, b) {
 # Bootstrap W2 test (fixed design). H0 is imposed: bootstrap samples are
 # restricted fit (own x lags, estimated under H0) + resampled restricted residuals.
 # method "wild": Rademacher weights; "block": moving blocks of length
-# round(n^(1/3)), n = number of regression rows (as in the original waldysx()).
-# The bootstrap statistic uses the same covariance as the original statistic
-# (cov = "ols" in the Monte Carlo, "hac" available for the application).
+# round(n^(1/3)) unless bl_size is given, n = number of regression rows.
+# The paper computes the bootstrap statistic with the least-squares covariance
+# (cov = "ols") in the Monte Carlo and in the application.
 mf_boot <- function(x, Y, ogx, ogy, B = 399, method = c("wild", "block"),
                     lag2 = TRUE, cov = "ols", bl_size = NULL,
                     ctrl = NULL, exog = NULL, keep = NULL) {
