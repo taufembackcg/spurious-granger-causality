@@ -12,7 +12,7 @@ LOG <- start_log("tables_results.txt")
 E <- read.csv(file.path("output", "empirical_tests.csv"))
 M <- read.csv(file.path("output", "mfvar_tests.csv"))
 tex_p <- function(p) { s <- fmt_p(p); s <- sub("<", "$<$", s, fixed = TRUE); ifelse(p < 0.05, paste0("\\textbf{", s, "}"), s) }
-NOT <- "$\\not\\xrightarrow{}$"
+NOT <- "$\\not\\to$"
 
 ## ---- Table 9: Schwert lags, full sample and 1995-2019 -------------------------------
 t9 <- list(); tex <- c()
