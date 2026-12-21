@@ -1,5 +1,5 @@
 ##---------------------------------------------------------------------------
-# Trivariate extension of Section 3 (Table 8): Models 9 to 11 add a third series
+# Trivariate extension of Section 3 (Table 9): Models 9 to 11 add a third series
 # w_t to Model 3. In all three models x -/-> y holds in the trivariate and in the
 # bivariate (y, x) system. Tests under H0: x -/-> y (alpha = 0.05): NAgg with
 # lag order 3 and Agg with lag orders 3 and 6, bivariate and with lags of the
@@ -77,7 +77,7 @@ write.csv(res, file.path("output", "mc_trivariate.csv"), row.names = FALSE)
 
 tests <- unique(res$test)
 op <- options(width = 200)
-cat("\n=== Table 8: Agg under H0 x -/-> y, bivariate vs trivariate,", REP, "replications ===\n")
+cat("\n=== Table 9: Agg under H0 x -/-> y, bivariate vs trivariate,", REP, "replications ===\n")
 for (m in names(MODELS3)) {
   cat("\n", MODELS3[[m]]$label, "\n")
   sub <- res[res$model == m, ]
