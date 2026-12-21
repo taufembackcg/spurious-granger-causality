@@ -60,8 +60,7 @@ the files used in the paper. The series are OILPRICEx, CPIAUCSL, PAYEMS, W875RX1
 and CMRMTSPLx (monthly) and GDPC1 (quarterly), transformed with the FRED-MD
 transformation codes. The sample starts in 1995Q1 and ends in the last quarter for which
 GDP and the three months of every indicator are available. With this vintage it ends in
-2025Q3, because the data after that quarter have missing values, starting with the
-October 2025 value of CPI, which was not published.
+2025Q3, because the October 2025 value of CPI was not published.
 
 ## Reproducibility
 
