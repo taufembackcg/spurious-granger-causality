@@ -1,5 +1,5 @@
 ##---------------------------------------------------------------------------
-# MF-VAR Granger causality test of Ghysels, Hill and Motegi (2016) for Table 10:
+# MF-VAR Granger causality test of Ghysels, Hill and Motegi (2016) for Table 9:
 # MF-VAR(1), horizon 1, Newey-West covariance, parametric bootstrap with 399 draws.
 # Panel A stacks GDP, OIL and CPI; Panel B stacks GDP and the six indicators.
 # Each series is demeaned within the sample. Samples: 1995Q1 to the last complete

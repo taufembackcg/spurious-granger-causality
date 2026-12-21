@@ -1,7 +1,7 @@
 ##---------------------------------------------------------------------------
 # Monte Carlo study of Section 3 for the bivariate Models 1 to 8:
 #   Tables 3 and 4 (NAgg, Agg, W, W2, WB2, BB2), Table 5 (Agg by lag order),
-#   Table 7 (W2 by lag choice and covariance), Table 8 (Agg with HAC covariance)
+#   Table 6 (W2 by lag choice and covariance), Table 7 (Agg with HAC covariance)
 #   and Table S1 of the Online Resource (stock sampling).
 #
 # Tests per replication (alpha = 0.05):
@@ -125,9 +125,9 @@ cat("\nRejection rates at alpha = 0.05,", REP, "replications, seed base", SEED0,
 cat("\n=== Table 3: Models 1 to 4 ===\n");                 print(wide(c("1", "2", "3", "4"), T34), row.names = FALSE)
 cat("\n=== Table 4: Models 5 to 8 ===\n");                 print(wide(c("5", "6", "7", "8"), T34), row.names = FALSE)
 cat("\n=== Table 5: Agg, H0 x -/-> y, by lag order ===\n"); print(wide(c("1", "3", "6", "7"), paste0("XY_Agg_p", ORDERS)), row.names = FALSE)
-cat("\n=== Table 7: W2 under H0 y -/-> x by lag choice and covariance ===\n")
+cat("\n=== Table 6: W2 under H0 y -/-> x by lag choice and covariance ===\n")
 print(wide(c("1", "2", "5", "8"), c("YX_W2_1lag", "YX_W2_rule015", "YX_W2", "YX_W2_AIC", "YX_W2_HAC", "YX_WB2", "YX_BB2")), row.names = FALSE)
-cat("\n=== Table 8: Agg, H0 x -/-> y, HAC covariance, by lag order ===\n")
+cat("\n=== Table 7: Agg, H0 x -/-> y, HAC covariance, by lag order ===\n")
 print(wide(c("1", "3", "7"), paste0("XY_AggHAC_p", ORDERS)), row.names = FALSE)
 cat("\n=== Table S1: stock sampling ===\n")
 print(wide(names(MODELS), c("XY_Agg_stock", "YX_W2_stock", "YX_WB2_stock", "YX_BB2_stock")), row.names = FALSE)

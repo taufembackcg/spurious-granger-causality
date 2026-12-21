@@ -17,8 +17,8 @@ steps <- list(
   list(script = "scripts/02_monte_carlo_trivariate.R", args = REP, out = "output/mc_trivariate.csv"),
   list(script = "scripts/03_empirical.R",              args = B,   out = "output/empirical_tests.csv"),
   list(script = "scripts/04_mfvar.R",                  args = B,   out = "output/mfvar_tests.csv"),
-  list(script = "scripts/05_tables.R",                 args = character(), out = "output/table10.tex"),
-  list(script = "scripts/06_population.R",             args = character(), out = "output/table6.tex"))
+  list(script = "scripts/05_tables.R",                 args = character(), out = "output/table9.tex"),
+  list(script = "scripts/06_population.R",             args = character(), out = "output/figure1.tex"))
 # Outputs of a quick run are never kept as final results
 marker <- file.path("output", "QUICK_RUN")
 if (!quick && file.exists(marker)) {

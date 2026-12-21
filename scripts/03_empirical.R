@@ -1,6 +1,6 @@
 ##---------------------------------------------------------------------------
 # Empirical application of Section 4: Agg, W2, WB2 and BB2 tests between U.S.
-# quarterly GDP and six monthly indicators (Table 10 and Tables S2 to S5).
+# quarterly GDP and six monthly indicators (Table 9 and Tables S2 to S5).
 #
 #   Panel A: GDP, OIL and CPI (information set of Ghysels, Hill and Motegi, 2016).
 #            Each test controls for lags of the other indicator.
