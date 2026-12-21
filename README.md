@@ -11,7 +11,7 @@ results of the paper are in `scripts/`.
 ## Requirements
 
 - R 4.3 or later
-- Packages `sandwich` and `pracma` (`install.packages(c("sandwich", "pracma"))`).
+- Packages `sandwich`, `pracma` and `tikzDevice` (`install.packages(c("sandwich", "pracma", "tikzDevice"))`).
   The package `parallel` ships with R.
 
 ## How to run
@@ -47,7 +47,7 @@ Each script can also be run alone, for example `Rscript scripts/03_empirical.R`.
 | `scripts/03_empirical.R` | Table 9 (Agg, W2, WB2, BB2) and Tables S2 to S5 | `empirical_tests.csv`, `empirical_results.txt` |
 | `scripts/04_mfvar.R` | Table 9 (MF-VAR) | `mfvar_tests.csv`, `mfvar_results.txt` |
 | `scripts/05_tables.R` | Table 9 and Tables S2 to S5 in LaTeX | `table9.tex`, `table9.csv`, `tableS2.tex` to `tableS5.tex`, `tables_results.txt` |
-| `scripts/06_population.R` | Figure 1 (exact population values, no simulation) | `population.csv`, `population_results.txt`, `figure1.tex` (TikZ, needs `pgfplots`) |
+| `scripts/06_population.R` | Figure 1 (exact population values, no simulation) | `population.csv`, `population_results.txt`, `figure1_model3.pdf` to `figure1_model7.pdf` and the TikZ versions `figure1_model3.tex` to `figure1_model7.tex` |
 
 Each `*_results.txt` file holds everything the script prints.
 
