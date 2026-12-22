@@ -3,7 +3,7 @@
 # w_t to Model 3. In all three models x -/-> y holds in the trivariate and in the
 # bivariate (y, x) system. Tests under H0: x -/-> y (alpha = 0.05): NAgg with
 # lag order 3 and Agg with lag orders 3 and 6, bivariate and with lags of the
-# third series as a control. Y follows eq. (10); X and W are quarterly means.
+# third series as a control. Y, X and W all follow the filter of eq. (8).
 #
 # Usage (from the repository root):
 #   Rscript scripts/02_monte_carlo_trivariate.R [REP] [CORES]     (REP = 1000 in the paper)

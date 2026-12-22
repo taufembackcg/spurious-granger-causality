@@ -11,7 +11,7 @@
 #                  + lambda_2 x_{t-1} - 0.2 x_{t-2} + v_2t
 # The script also checks the statement of Section 3 that, in the three models,
 # Theta_{2,1} changes by less than 1e-4 from p = 6 to p = 24.
-# Y_tau follows eq. (8) (filter 1-2-3-2-1) and X_tau is the quarterly mean of x_t.
+# Y_tau and X_tau both follow eq. (8) (filter 1-2-3-2-1), as in the Monte Carlo.
 # Theta_{2,1}(-lambda_1, lambda_2) = -Theta_{2,1}(lambda_1, lambda_2), so only
 # lambda_1 >= 0 is computed.
 #
@@ -30,7 +30,6 @@ P      <- 24                      # lag order of the Agg regression
 STEP   <- 0.01                    # grid step for lambda_1 and lambda_2
 LIM    <- 0.9                     # grid range [-LIM, LIM]
 TRI    <- c(1, 2, 3, 2, 1)
-FLAT   <- c(1, 1, 1) / 3
 TEXTWIDTH_IN <- 372 / 72.27       # \textwidth of sn-jnl in inches
 
 ## ---- exact autocovariances G[, , h+1] = Cov(z_t, z_{t-h}), z_t = (y_t, x_t)' ---------
@@ -60,7 +59,7 @@ wvec <- function(var, first_lag, weights) {
 }
 A_dep <- wvec(1, 0, TRI)
 A_reg <- rbind(t(sapply(1:P, function(k) wvec(1, 3 * k, TRI))),
-               t(sapply(1:P, function(k) wvec(2, 3 * k, FLAT))))
+               t(sapply(1:P, function(k) wvec(2, 3 * k, TRI))))
 block <- function(G, i, j) {
   pos <- Hd >= 0
   M <- matrix(0, LMAX + 1, LMAX + 1)
@@ -80,7 +79,7 @@ theta21 <- function(Phi) {
 theta21_q <- function(Phi, qs) {
   V <- cov_w(Phi)
   sapply(qs, function(q) {
-    Ar <- rbind(t(sapply(1:q, function(k) wvec(1, 3 * k, TRI))), t(sapply(1:q, function(k) wvec(2, 3 * k, FLAT))))
+    Ar <- rbind(t(sapply(1:q, function(k) wvec(1, 3 * k, TRI))), t(sapply(1:q, function(k) wvec(2, 3 * k, TRI))))
     AV <- Ar %*% V
     solve(AV %*% t(Ar), AV %*% A_dep)[q + 1]
   })
@@ -94,14 +93,11 @@ MODELS <- list(
                                                                lag2(0, 0, 0.375 * l1, 0), lag2(0, 0, -0.125 * l1, 0))),
   "7" = list(point = c(0.75, 0.8), make = function(l1, l2) list(lag2(0.8, 0, l1, l2))))
 
-# Check of the matrix form against the values used in the paper (Theta_{2,1}, p = 24),
-# and largest change of Theta_{2,1} from p = 6 to p = 24 in the three models
-ref <- c("3" = -0.4723592, "6" = -0.6672111, "7" = -1.3043964)
+# Theta_{2,1} of the three models at p = 24 and its largest change from p = 6 to p = 24
 for (m in names(MODELS)) {
   th <- theta21_q(MODELS[[m]]$make(MODELS[[m]]$point[1], MODELS[[m]]$point[2]), 6:P)
-  cat(sprintf("Model %s: Theta_{2,1}(24) = %.7f (paper %.7f), largest change from p = 6 to 24 = %.2e\n",
-              m, th[length(th)], ref[m], max(abs(th - th[length(th)]))))
-  if (abs(th[length(th)] - ref[m]) > 1e-6) stop("matrix form does not match the paper for Model ", m)
+  cat(sprintf("Model %s: Theta_{2,1}(24) = %.7f, largest change from p = 6 to 24 = %.2e\n",
+              m, th[length(th)], max(abs(th - th[length(th)]))))
 }
 
 g1 <- round(seq(0, LIM, by = STEP), 4)
@@ -125,11 +121,11 @@ cat("\nRange of Theta_{2,1} by model:\n"); print(aggregate(theta21 ~ model, res,
 
 ## ---- figure: three heat maps in one row and a common color bar ---------------------
 # Diverging scale with a common range across models: blue = negative, gray = zero,
-# red = positive. Black contour: Theta_{2,1} = 0. Gray contours every 0.5.
+# red = positive. Black contour: Theta_{2,1} = 0. Gray contours every 0.1.
 zmax <- max(abs(res$theta21)); NB <- 60
 PAL  <- colorRampPalette(c("#0e3d7e", "#2370cd", "#84b9f3", "#efefef", "#f5a3a3", "#ec4647", "#8b1a1a"))(NB)
 BR   <- seq(-zmax, zmax, length.out = NB + 1)
-LEV  <- setdiff(seq(-floor(zmax * 2) / 2, floor(zmax * 2) / 2, by = 0.5), 0)
+LEV  <- setdiff(round(seq(-floor(zmax * 10) / 10, floor(zmax * 10) / 10, by = 0.1), 1), 0)
 draw <- function(tikz) {
   lab <- function(tex, expr) if (tikz) tex else expr
   num <- function(x) { s <- formatC(x, format = "fg"); if (tikz) paste0("$", s, "$") else s }
